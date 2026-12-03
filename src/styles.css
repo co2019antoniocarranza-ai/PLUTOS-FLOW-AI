@@ -1,0 +1,254 @@
+
+:root {
+  color-scheme: dark;
+  --bg: #080d18;
+  --panel: #111a2b;
+  --border: #24334b;
+  --text: #e8eef8;
+  --muted: #8291a8;
+  --green: #00d69a;
+  --red: #ff5268;
+  --blue: #397cff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+button, input {
+  font: inherit;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  background: #0d1524;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--blue);
+  font-size: 24px;
+  font-weight: bold;
+}
+
+h1 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.brand small, .muted {
+  color: var(--muted);
+}
+
+.brand small {
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+#connection-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e6a23c;
+}
+
+main {
+  width: min(1200px, 100%);
+  margin: auto;
+  padding: 16px;
+}
+
+.market-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0 22px;
+}
+
+.market-header h2 {
+  margin: 7px 0 0;
+  font-size: 23px;
+}
+
+.tag {
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: #1c2b42;
+  color: #9db6df;
+  font-size: 10px;
+}
+
+.price-box {
+  display: grid;
+  gap: 5px;
+  text-align: right;
+}
+
+.price-box strong {
+  font-size: 23px;
+}
+
+#price-change {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.panel {
+  margin-bottom: 15px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--panel);
+  min-width: 0;
+}
+
+.panel h3 {
+  margin: 0 0 15px;
+  font-size: 15px;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.live-label {
+  color: var(--green);
+  font-size: 11px;
+}
+
+.chart {
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: #0b1321;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.grid-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.book-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.book-columns h4 {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+#bids, #asks, #order-flow, #footprint, #positions {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.trade-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.trade-controls label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0b1321;
+  color: white;
+}
+
+.trade-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+button {
+  padding: 13px;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.long-button {
+  background: #087e62;
+}
+
+.short-button {
+  background: #b52e48;
+}
+
+footer {
+  padding: 25px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 650px) {
+  .grid-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .trade-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .market-header h2 {
+    font-size: 18px;
+  }
+
+  .price-box strong {
+    font-size: 18px;
+  }
+}
