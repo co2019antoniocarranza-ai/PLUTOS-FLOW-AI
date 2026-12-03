@@ -30,6 +30,7 @@ const MAX_CANDLES = 120;
 function number(value, decimals = 2) {
   const n = Number(value);
   if (!Number.isFinite(n)) return '--';
+
   return n.toLocaleString('en-US', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals
@@ -46,6 +47,7 @@ function setConnection(connected, message) {
   setText('connection-status', message);
 
   const dot = $('connection-dot');
+
   if (dot) {
     dot.style.background = connected ? '#00d69a' : '#ff5268';
   }
@@ -64,13 +66,22 @@ function savePaperData() {
 
 function loadPaperData() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    state.positions = Array.isArray(saved.positions) ? saved.positions : [];
-    state.history = Array.isArray(saved.history) ? saved.history : [];
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || '{}'
+    );
+
+    state.positions = Array.isArray(saved.positions)
+      ? saved.positions
+      : [];
+
+    state.history = Array.isArray(saved.history)
+      ? saved.history
+      : [];
   } catch {
     state.positions = [];
     state.history = [];
   }
+
   renderPositions();
 }
 
@@ -81,11 +92,12 @@ function createChart() {
   container.innerHTML = '';
 
   const canvas = document.createElement('canvas');
+
   canvas.style.width = '100%';
   canvas.style.height = '280px';
   canvas.style.display = 'block';
-  container.appendChild(canvas);
 
+  container.appendChild(canvas);
   state.chart = canvas;
 
   if ('ResizeObserver' in window) {
@@ -100,19 +112,23 @@ function drawChart() {
   if (!canvas) return;
 
   const rect = canvas.getBoundingClientRect();
+
   if (!rect.width || !rect.height) return;
 
   const ratio = window.devicePixelRatio || 1;
+
   canvas.width = Math.floor(rect.width * ratio);
   canvas.height = Math.floor(rect.height * ratio);
 
   const ctx = canvas.getContext('2d');
+
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
   const width = rect.width;
   const height = rect.height;
 
   ctx.clearRect(0, 0, width, height);
+
   ctx.fillStyle = '#0b1321';
   ctx.fillRect(0, 0, width, height);
 
@@ -121,26 +137,41 @@ function drawChart() {
   if (!candles.length) {
     ctx.fillStyle = '#8291a8';
     ctx.font = '13px Arial';
-    ctx.fillText('Esperando velas reales de Binance...', 15, 30);
+
+    ctx.fillText(
+      'Esperando velas reales de Binance...',
+      15,
+      30
+    );
+
     return;
   }
 
   const high = Math.max(...candles.map(c => c.high));
   const low = Math.min(...candles.map(c => c.low));
+
   const range = high - low || 1;
+
   const top = 15;
   const bottom = height - 20;
   const chartHeight = bottom - top;
-  const candleWidth = Math.max(3, Math.min(12, width / candles.length * 0.55));
+
+  const candleWidth = Math.max(
+    3,
+    Math.min(12, width / candles.length * 0.55)
+  );
+
   const slot = width / candles.length;
 
-  const y = (price) => bottom - ((price - low) / range) * chartHeight;
+  const y = (price) =>
+    bottom - ((price - low) / range) * chartHeight;
 
   ctx.strokeStyle = '#24334b';
   ctx.lineWidth = 1;
 
   for (let i = 0; i < 5; i++) {
     const gy = top + (chartHeight / 4) * i;
+
     ctx.beginPath();
     ctx.moveTo(0, gy);
     ctx.lineTo(width, gy);
@@ -149,7 +180,9 @@ function drawChart() {
 
   candles.forEach((candle, index) => {
     const x = slot * index + slot / 2;
+
     const rising = candle.close >= candle.open;
+
     const color = rising ? '#00d69a' : '#ff5268';
 
     ctx.strokeStyle = color;
@@ -161,9 +194,18 @@ function drawChart() {
     ctx.lineTo(x, y(candle.low));
     ctx.stroke();
 
-    const bodyTop = y(Math.max(candle.open, candle.close));
-    const bodyBottom = y(Math.min(candle.open, candle.close));
-    const bodyHeight = Math.max(1, bodyBottom - bodyTop);
+    const bodyTop = y(
+      Math.max(candle.open, candle.close)
+    );
+
+    const bodyBottom = y(
+      Math.min(candle.open, candle.close)
+    );
+
+    const bodyHeight = Math.max(
+      1,
+      bodyBottom - bodyTop
+    );
 
     ctx.fillRect(
       x - candleWidth / 2,
@@ -175,13 +217,15 @@ function drawChart() {
 
   ctx.fillStyle = '#8291a8';
   ctx.font = '10px Arial';
+
   ctx.fillText(number(high, 1), 6, 12);
   ctx.fillText(number(low, 1), 6, height - 5);
 }
 
 async function loadHistoricalCandles() {
   try {
-    const url = 'https://fapi.binance.com/fapi/v1/klines' +
+    const url =
+      'https://fapi.binance.com/fapi/v1/klines' +
       '?symbol=BTCUSDT&interval=1m&limit=100';
 
     const response = await fetch(url);
@@ -202,14 +246,19 @@ async function loadHistoricalCandles() {
     }));
 
     const last = state.candles[state.candles.length - 1];
+
     if (last) {
       state.lastPrice = last.close;
       updatePriceDisplay();
     }
 
     drawChart();
+
   } catch (error) {
-    console.warn('No se pudieron cargar las velas históricas:', error);
+    console.warn(
+      'No se pudieron cargar las velas históricas:',
+      error
+    );
   }
 }
 
@@ -246,17 +295,26 @@ function updateKline(k) {
 function updatePriceDisplay() {
   if (!state.lastPrice) return;
 
-  setText('last-price', '$' + number(state.lastPrice, 2));
+  setText(
+    'last-price',
+    '$' + number(state.lastPrice, 2)
+  );
 
   const change = state.previousClose
-    ? ((state.lastPrice - state.previousClose) / state.previousClose) * 100
+    ? (
+        (state.lastPrice - state.previousClose) /
+        state.previousClose
+      ) * 100
     : 0;
 
   const changeElement = $('price-change');
+
   if (changeElement) {
     changeElement.textContent =
       `${change >= 0 ? '+' : ''}${number(change, 3)}%`;
-    changeElement.style.color = change >= 0 ? '#00d69a' : '#ff5268';
+
+    changeElement.style.color =
+      change >= 0 ? '#00d69a' : '#ff5268';
   }
 }
 
@@ -265,7 +323,10 @@ function handleTrade(trade) {
   const quantity = Number(trade.q);
   const buyerIsMaker = Boolean(trade.m);
 
-  if (!Number.isFinite(price) || !Number.isFinite(quantity)) return;
+  if (
+    !Number.isFinite(price) ||
+    !Number.isFinite(quantity)
+  ) return;
 
   const side = buyerIsMaker ? 'SELL' : 'BUY';
 
@@ -280,13 +341,20 @@ function handleTrade(trade) {
     state.trades.shift();
   }
 
-  const bucket = Math.round(price / PRICE_STEP) * PRICE_STEP;
-  const row = state.footprint.get(bucket) || { buy: 0, sell: 0 };
+  const bucket =
+    Math.round(price / PRICE_STEP) * PRICE_STEP;
+
+  const row = state.footprint.get(bucket) || {
+    buy: 0,
+    sell: 0
+  };
 
   row[side === 'BUY' ? 'buy' : 'sell'] += quantity;
+
   state.footprint.set(bucket, row);
 
   state.lastPrice = price;
+
   updatePriceDisplay();
   renderOrderFlow();
   renderFootprint();
@@ -295,30 +363,58 @@ function handleTrade(trade) {
 
 function renderOrderFlow() {
   const now = Date.now();
-  const recent = state.trades.filter(t => now - t.time <= 30000);
+
+  const recent = state.trades.filter(
+    t => now - t.time <= 30000
+  );
 
   let buy = 0;
   let sell = 0;
 
   recent.forEach(t => {
-    if (t.side === 'BUY') buy += t.quantity;
-    else sell += t.quantity;
+    if (t.side === 'BUY') {
+      buy += t.quantity;
+    } else {
+      sell += t.quantity;
+    }
   });
 
   const total = buy + sell;
   const delta = buy - sell;
 
   const html = `
-    <p>Compras agresoras: <strong style="color:#00d69a">${number(buy, 4)} BTC</strong></p>
-    <p>Ventas agresoras: <strong style="color:#ff5268">${number(sell, 4)} BTC</strong></p>
-    <p>Delta: <strong>${delta >= 0 ? '+' : ''}${number(delta, 4)} BTC</strong></p>
+    <p>Compras agresoras:
+      <strong style="color:#00d69a">
+        ${number(buy, 4)} BTC
+      </strong>
+    </p>
+
+    <p>Ventas agresoras:
+      <strong style="color:#ff5268">
+        ${number(sell, 4)} BTC
+      </strong>
+    </p>
+
+    <p>Delta:
+      <strong>
+        ${delta >= 0 ? '+' : ''}${number(delta, 4)} BTC
+      </strong>
+    </p>
+
     <p>Operaciones: ${recent.length}</p>
+
     <p>Periodo: últimos 30 segundos</p>
-    <p>Participación compradora: ${total ? number(buy / total * 100, 1) : '0.0'}%</p>
+
+    <p>Participación compradora:
+      ${total ? number(buy / total * 100, 1) : '0.0'}%
+    </p>
   `;
 
   const el = $('order-flow');
-  if (el) el.innerHTML = html;
+
+  if (el) {
+    el.innerHTML = html;
+  }
 }
 
 function renderFootprint() {
@@ -330,26 +426,37 @@ function renderFootprint() {
     .slice(0, 12);
 
   if (!rows.length) {
-    el.textContent = 'Esperando operaciones reales...';
+    el.textContent =
+      'Esperando operaciones reales...';
+
     return;
   }
 
   const table = document.createElement('div');
 
   const heading = document.createElement('p');
-  heading.textContent = 'Precio | Compras BTC | Ventas BTC | Delta';
+
+  heading.textContent =
+    'Precio | Compras BTC | Ventas BTC | Delta';
+
   heading.style.color = '#8291a8';
+
   table.appendChild(heading);
 
   rows.forEach(([price, values]) => {
     const line = document.createElement('p');
+
     const delta = values.buy - values.sell;
 
     line.textContent =
-      `${number(price, 0)} | ${number(values.buy, 4)} | ` +
-      `${number(values.sell, 4)} | ${delta >= 0 ? '+' : ''}${number(delta, 4)}`;
+      `${number(price, 0)} | ` +
+      `${number(values.buy, 4)} | ` +
+      `${number(values.sell, 4)} | ` +
+      `${delta >= 0 ? '+' : ''}${number(delta, 4)}`;
 
-    line.style.color = delta >= 0 ? '#00d69a' : '#ff5268';
+    line.style.color =
+      delta >= 0 ? '#00d69a' : '#ff5268';
+
     table.appendChild(line);
   });
 
@@ -364,9 +471,13 @@ function renderBookSide(id, entries, color) {
 
   entries.slice(0, 10).forEach(([price, quantity]) => {
     const line = document.createElement('div');
-    line.textContent = `${number(price, 1)}  ·  ${number(quantity, 4)}`;
+
+    line.textContent =
+      `${number(price, 1)}  ·  ${number(quantity, 4)}`;
+
     line.style.color = color;
     line.style.padding = '3px 0';
+
     el.appendChild(line);
   });
 
@@ -377,17 +488,32 @@ function renderBookSide(id, entries, color) {
 
 function updateOrderBook(data) {
   state.bids = (data.b || [])
-    .map(row => [Number(row[0]), Number(row[1])])
+    .map(row => [
+      Number(row[0]),
+      Number(row[1])
+    ])
     .filter(row => row[1] > 0)
     .sort((a, b) => b[0] - a[0]);
 
   state.asks = (data.a || [])
-    .map(row => [Number(row[0]), Number(row[1])])
+    .map(row => [
+      Number(row[0]),
+      Number(row[1])
+    ])
     .filter(row => row[1] > 0)
     .sort((a, b) => a[0] - b[0]);
 
-  renderBookSide('bids', state.bids, '#00d69a');
-  renderBookSide('asks', state.asks, '#ff5268');
+  renderBookSide(
+    'bids',
+    state.bids,
+    '#00d69a'
+  );
+
+  renderBookSide(
+    'asks',
+    state.asks,
+    '#ff5268'
+  );
 }
 
 function connectMarketStreams() {
@@ -397,7 +523,9 @@ function connectMarketStreams() {
     `${SYMBOL}@markPrice@1s`
   ].join('/');
 
-  const url = `wss://fstream.binance.com/market/stream?streams=${streams}`;
+  const url =
+    `wss://fstream.binance.com/market/stream?streams=${streams}`;
+
   connectSocket(url, handleMarketMessage);
 }
 
@@ -414,33 +542,57 @@ function connectSocket(url, handler) {
   try {
     socket = new WebSocket(url);
     state.sockets.push(socket);
+
   } catch (error) {
-    console.error('No se pudo crear WebSocket:', error);
+    console.error(
+      'No se pudo crear WebSocket:',
+      error
+    );
+
     scheduleReconnect();
     return;
   }
 
   socket.onopen = () => {
     state.reconnectDelay = 2000;
-    setConnection(true, 'Conectado a Binance');
+
+    setConnection(
+      true,
+      'Conectado a Binance'
+    );
   };
 
   socket.onmessage = (event) => {
     try {
       const message = JSON.parse(event.data);
+
       handler(message.data || message);
+
     } catch (error) {
-      console.warn('Mensaje WebSocket no válido:', error);
+      console.warn(
+        'Mensaje WebSocket no válido:',
+        error
+      );
     }
   };
 
   socket.onerror = () => {
-    setConnection(false, 'Error de conexión');
+    setConnection(
+      false,
+      'Error de conexión'
+    );
   };
 
   socket.onclose = () => {
-    state.sockets = state.sockets.filter(item => item !== socket);
-    setConnection(false, 'Reconectando...');
+    state.sockets = state.sockets.filter(
+      item => item !== socket
+    );
+
+    setConnection(
+      false,
+      'Reconectando...'
+    );
+
     scheduleReconnect();
   };
 }
@@ -448,16 +600,21 @@ function connectSocket(url, handler) {
 function handleMarketMessage(data) {
   if (data.e === 'kline' && data.k) {
     updateKline(data.k);
+
   } else if (data.e === 'aggTrade') {
     handleTrade(data);
-  } else if (data.e === 'markPrice') {
+
+  } else if (data.e === 'markPriceUpdate') {
     state.markPrice = Number(data.p);
     checkPositions();
   }
 }
 
 function handleDepthMessage(data) {
-  if (data.e === 'depthUpdate' || data.lastUpdateId !== undefined) {
+  if (
+    data.e === 'depthUpdate' ||
+    data.lastUpdateId !== undefined
+  ) {
     updateOrderBook(data);
   }
 }
@@ -467,34 +624,55 @@ function scheduleReconnect() {
 
   state.reconnectTimer = setTimeout(() => {
     state.reconnectTimer = null;
+
     state.sockets.forEach(socket => {
-      try { socket.close(); } catch {}
+      try {
+        socket.close();
+      } catch {}
     });
+
     state.sockets = [];
+
     connectMarketStreams();
     connectDepthStream();
+
   }, state.reconnectDelay);
 
-  state.reconnectDelay = Math.min(state.reconnectDelay * 2, 30000);
+  state.reconnectDelay = Math.min(
+    state.reconnectDelay * 2,
+    30000
+  );
 }
 
 function openPaperPosition(side) {
   const price = state.markPrice || state.lastPrice;
+
   const capital = Number($('capital')?.value);
   const slPercent = Number($('stop-loss')?.value);
   const tpPercent = Number($('take-profit')?.value);
 
   if (!price || !Number.isFinite(price)) {
-    setText('trade-message', 'Esperando un precio real de Binance.');
+    setText(
+      'trade-message',
+      'Esperando un precio real de Binance.'
+    );
+
     return;
   }
 
   if (
-    !Number.isFinite(capital) || capital <= 0 ||
-    !Number.isFinite(slPercent) || slPercent <= 0 ||
-    !Number.isFinite(tpPercent) || tpPercent <= 0
+    !Number.isFinite(capital) ||
+    capital <= 0 ||
+    !Number.isFinite(slPercent) ||
+    slPercent <= 0 ||
+    !Number.isFinite(tpPercent) ||
+    tpPercent <= 0
   ) {
-    setText('trade-message', 'Revisa capital, Stop Loss y Take Profit.');
+    setText(
+      'trade-message',
+      'Revisa capital, Stop Loss y Take Profit.'
+    );
+
     return;
   }
 
@@ -506,16 +684,20 @@ function openPaperPosition(side) {
     entry: price,
     quantity,
     capital,
+
     stop: side === 'LONG'
       ? price * (1 - slPercent / 100)
       : price * (1 + slPercent / 100),
+
     target: side === 'LONG'
       ? price * (1 + tpPercent / 100)
       : price * (1 - tpPercent / 100),
+
     openedAt: new Date().toISOString()
   };
 
   state.positions.push(position);
+
   savePaperData();
   renderPositions();
 
@@ -526,12 +708,19 @@ function openPaperPosition(side) {
 }
 
 function calculatePnl(position, price) {
-  const direction = position.side === 'LONG' ? 1 : -1;
-  return (price - position.entry) * position.quantity * direction;
+  const direction =
+    position.side === 'LONG' ? 1 : -1;
+
+  return (
+    (price - position.entry) *
+    position.quantity *
+    direction
+  );
 }
 
 function checkPositions() {
   const price = state.markPrice || state.lastPrice;
+
   if (!price) return;
 
   const remaining = [];
@@ -540,11 +729,18 @@ function checkPositions() {
     let reason = '';
 
     if (position.side === 'LONG') {
-      if (price <= position.stop) reason = 'Stop Loss';
-      else if (price >= position.target) reason = 'Take Profit';
+      if (price <= position.stop) {
+        reason = 'Stop Loss';
+      } else if (price >= position.target) {
+        reason = 'Take Profit';
+      }
+
     } else {
-      if (price >= position.stop) reason = 'Stop Loss';
-      else if (price <= position.target) reason = 'Take Profit';
+      if (price >= position.stop) {
+        reason = 'Stop Loss';
+      } else if (price <= position.target) {
+        reason = 'Take Profit';
+      }
     }
 
     if (reason) {
@@ -555,6 +751,7 @@ function checkPositions() {
         reason,
         closedAt: new Date().toISOString()
       });
+
     } else {
       remaining.push(position);
     }
@@ -562,8 +759,10 @@ function checkPositions() {
 
   if (remaining.length !== state.positions.length) {
     state.positions = remaining;
+
     savePaperData();
     renderPositions();
+
   } else {
     renderPositions();
   }
@@ -577,14 +776,20 @@ function renderPositions() {
 
   if (!state.positions.length) {
     const empty = document.createElement('p');
-    empty.textContent = 'No hay posiciones abiertas.';
+
+    empty.textContent =
+      'No hay posiciones abiertas.';
+
     el.appendChild(empty);
   }
 
   const price = state.markPrice || state.lastPrice;
 
   state.positions.forEach(position => {
-    const pnl = price ? calculatePnl(position, price) : 0;
+    const pnl = price
+      ? calculatePnl(position, price)
+      : 0;
+
     const card = document.createElement('div');
 
     card.style.padding = '10px';
@@ -593,39 +798,69 @@ function renderPositions() {
     card.style.borderRadius = '8px';
 
     const title = document.createElement('strong');
-    title.textContent = `${position.side} · ${number(position.entry, 2)} USDT`;
-    title.style.color = position.side === 'LONG' ? '#00d69a' : '#ff5268';
+
+    title.textContent =
+      `${position.side} · ${number(position.entry, 2)} USDT`;
+
+    title.style.color =
+      position.side === 'LONG'
+        ? '#00d69a'
+        : '#ff5268';
 
     const details = document.createElement('p');
+
     details.textContent =
       `Cantidad: ${number(position.quantity, 6)} BTC | ` +
-      `SL: ${number(position.stop, 2)} | TP: ${number(position.target, 2)}`;
+      `SL: ${number(position.stop, 2)} | ` +
+      `TP: ${number(position.target, 2)}`;
 
     const result = document.createElement('p');
-    result.textContent = `PnL no realizado: ${pnl >= 0 ? '+' : ''}${number(pnl, 4)} USDT`;
-    result.style.color = pnl >= 0 ? '#00d69a' : '#ff5268';
+
+    result.textContent =
+      `PnL no realizado: ` +
+      `${pnl >= 0 ? '+' : ''}${number(pnl, 4)} USDT`;
+
+    result.style.color =
+      pnl >= 0 ? '#00d69a' : '#ff5268';
 
     const close = document.createElement('button');
+
     close.textContent = 'CERRAR SIMULACIÓN';
     close.style.background = '#397cff';
     close.style.marginTop = '5px';
-    close.addEventListener('click', () => closePaperPosition(position.id));
 
-    card.append(title, details, result, close);
+    close.addEventListener('click', () => {
+      closePaperPosition(position.id);
+    });
+
+    card.append(
+      title,
+      details,
+      result,
+      close
+    );
+
     el.appendChild(card);
   });
 
   if (state.history.length) {
     const heading = document.createElement('h4');
-    heading.textContent = 'Historial de operaciones';
+
+    heading.textContent =
+      'Historial de operaciones';
+
     el.appendChild(heading);
 
     state.history.slice(0, 10).forEach(item => {
       const line = document.createElement('p');
+
       line.textContent =
         `${item.side} · ${item.reason} · ` +
         `${item.pnl >= 0 ? '+' : ''}${number(item.pnl, 4)} USDT`;
-      line.style.color = item.pnl >= 0 ? '#00d69a' : '#ff5268';
+
+      line.style.color =
+        item.pnl >= 0 ? '#00d69a' : '#ff5268';
+
       el.appendChild(line);
     });
   }
@@ -633,9 +868,13 @@ function renderPositions() {
 
 function closePaperPosition(id) {
   const price = state.markPrice || state.lastPrice;
+
   if (!price) return;
 
-  const position = state.positions.find(item => item.id === id);
+  const position = state.positions.find(
+    item => item.id === id
+  );
+
   if (!position) return;
 
   state.history.unshift({
@@ -646,7 +885,10 @@ function closePaperPosition(id) {
     closedAt: new Date().toISOString()
   });
 
-  state.positions = state.positions.filter(item => item.id !== id);
+  state.positions = state.positions.filter(
+    item => item.id !== id
+  );
+
   savePaperData();
   renderPositions();
 }
@@ -664,11 +906,16 @@ function start() {
   });
 
   loadHistoricalCandles();
+
   connectMarketStreams();
   connectDepthStream();
 
   window.addEventListener('online', () => {
-    if (!state.sockets.some(s => s.readyState === WebSocket.OPEN)) {
+    if (
+      !state.sockets.some(
+        socket => socket.readyState === WebSocket.OPEN
+      )
+    ) {
       connectMarketStreams();
       connectDepthStream();
     }
