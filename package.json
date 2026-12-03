@@ -1,0 +1,20 @@
+
+{
+  "name": "plutos-flow-ai",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Real-time BTC/USDT Futures market analytics and paper trading",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "lightweight-charts": "^5.0.8"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
